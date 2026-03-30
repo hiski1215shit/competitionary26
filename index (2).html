@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 문학 공모전 디데이</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5f0;--surface:#fff;--border:#e2ddd6;--text-primary:#1a1814;--text-secondary:#6b6560;--text-muted:#a09b95;--urgent:#c0392b;--soon:#b7660a;--normal:#1a5c8a;--done:#a09b95;--green:#2d5a3d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);font-family:'Noto Sans KR',sans-serif;color:var(--text-primary);min-height:100vh;padding:2rem 1rem}
+.container{max-width:740px;margin:0 auto}
+.site-header{margin-bottom:2rem;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.site-title{font-family:'Noto Serif KR',serif;font-size:26px;font-weight:600}
+.site-sub{font-size:12px;color:var(--text-muted);margin-top:3px}
+.header-btns{display:flex;gap:8px}
+.btn{border:none;border-radius:20px;padding:9px 18px;font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer}
+.btn-primary{background:var(--text-primary);color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{opacity:.85}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.sum-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem}
+.sum-label{font-size:11px;color:var(--text-muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px}
+.sum-val{font-size:26px;font-weight:500}
+.sum-val.urgent{color:var(--urgent)}
+.controls{display:flex;gap:8px;margin-bottom:1.25rem}
+.sort-btn{padding:7px 16px;border:1px solid var(--border);border-radius:20px;background:transparent;font-size:13px;font-family:'Noto Sans KR',sans-serif;color:var(--text-secondary);cursor:pointer;transition:all .15s}
+.sort-btn.active{background:var(--text-primary);color:#fff;border-color:var(--text-primary)}
+.sort-btn:hover:not(.active){background:var(--border)}
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;cursor:pointer;transition:box-shadow .15s;position:relative}
+.card:hover{box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.card.done{opacity:.45}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:10px}
+.card-name{font-family:'Noto Serif KR',serif;font-size:15px;font-weight:600;margin-bottom:4px;line-height:1.4}
+.card-meta{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.badge{font-size:11px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);color:var(--text-secondary);background:var(--bg)}
+.badge.genre{background:#eaf2ee;color:#2d5a3d;border-color:#c3dac9}
+.dday-box{text-align:right;flex-shrink:0;min-width:78px}
+.dday-num{font-size:24px;font-weight:500;letter-spacing:-1px;line-height:1}
+.dday-num.urgent{color:var(--urgent)}
+.dday-num.soon{color:var(--soon)}
+.dday-num.normal{color:var(--normal)}
+.dday-num.done{color:var(--done)}
+.dday-date{font-size:11px;color:var(--text-muted);margin-top:4px}
+.prog-track{height:4px;background:var(--bg);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px}
+.prog-fill.urgent{background:var(--urgent)}
+.prog-fill.soon{background:var(--soon)}
+.prog-fill.normal{background:var(--normal)}
+.prog-fill.done{background:var(--done)}
+.prog-info{display:flex;justify-content:space-between;margin-top:5px;font-size:11px;color:var(--text-muted)}
+.card-actions{position:absolute;top:12px;right:12px;display:none;gap:4px}
+.card:hover .card-actions{display:flex}
+.act-btn{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:11px;font-family:'Noto Sans KR',sans-serif;color:var(--text-secondary);cursor:pointer}
+.act-btn:hover{background:var(--border)}
+.act-btn.del{color:var(--urgent)}
+.section-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin:1.5rem 0 .75rem}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:1.75rem}
+.modal-title{font-family:'Noto Serif KR',serif;font-size:18px;font-weight:600;margin-bottom:1.5rem}
+.detail-name{font-family:'Noto Serif KR',serif;font-size:19px;font-weight:600;margin-bottom:1rem;line-height:1.4}
+.detail-dday{font-size:30px;font-weight:500;letter-spacing:-1.5px;margin-bottom:.25rem}
+.detail-dday.urgent{color:var(--urgent)}
+.detail-dday.soon{color:var(--soon)}
+.detail-dday.normal{color:var(--normal)}
+.detail-dday.done{color:var(--done)}
+.detail-table{width:100%;border-collapse:collapse;margin:1rem 0}
+.detail-table td{padding:8px 0;font-size:14px;border-bottom:1px solid var(--bg);vertical-align:top}
+.detail-table td:first-child{color:var(--text-muted);width:80px;padding-right:12px}
+.detail-desc{font-size:13px;color:var(--text-secondary);line-height:1.7;margin:1rem 0;background:var(--bg);border-radius:8px;padding:.85rem 1rem}
+.detail-link{display:inline-block;margin-top:.75rem;font-size:13px;color:var(--normal);text-decoration:none}
+.detail-link:hover{text-decoration:underline}
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:5px}
+.form-label span{color:var(--urgent)}
+.form-input,.form-textarea,.form-select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:'Noto Sans KR',sans-serif;color:var(--text-primary);background:var(--surface);outline:none;transition:border .15s}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:#999}
+.form-textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:1.5rem}
+.btn-cancel{background:transparent;border:1px solid var(--border);border-radius:20px;padding:8px 18px;font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;color:var(--text-secondary)}
+.btn-save{background:var(--text-primary);color:#fff;border:none;border-radius:20px;padding:8px 22px;font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer}
+.btn-cancel:hover{background:var(--bg)}
+.btn-save:hover{opacity:.85}
+.modal-close{float:right;background:none;border:none;font-size:20px;color:var(--text-muted);cursor:pointer;line-height:1;margin-top:-4px}
+.export-box{background:#eaf2ee;border:1px solid #c3dac9;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:none}
+.export-box.show{display:block}
+.export-box p{font-size:13px;color:#2d5a3d;line-height:1.6;margin-bottom:.75rem}
+.export-box code{display:block;background:#fff;border:1px solid #c3dac9;border-radius:6px;padding:.6rem .85rem;font-size:12px;color:#1a4a2a;font-family:monospace;word-break:break-all;margin-bottom:.75rem}
+.loading{text-align:center;padding:3rem 0;color:var(--text-muted);font-size:14px}
+@media(max-width:480px){.form-row{grid-template-columns:1fr}.sum-val{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="site-header">
+    <div>
+      <div class="site-title">2026 문학 공모전</div>
+      <div class="site-sub">마감일 기준 디데이 · 새로고침 시 날짜 업데이트</div>
+    </div>
+    <div class="header-btns">
+      <button class="btn btn-green" onclick="exportJSON()">data.json 저장</button>
+      <button class="btn btn-primary" onclick="openForm()">+ 공모전 추가</button>
+    </div>
+  </header>
+
+  <!-- 내보내기 안내 박스 -->
+  <div class="export-box" id="export-box">
+    <p>data.json 파일이 다운로드되었습니다.<br>이 파일을 GitHub 저장소에 업로드하면 모든 사용자에게 반영됩니다.</p>
+    <code id="export-url"></code>
+    <button class="btn btn-green" style="font-size:12px;padding:6px 14px" onclick="document.getElementById('export-box').classList.remove('show')">닫기</button>
+  </div>
+
+  <div class="summary" id="summary"></div>
+  <div class="controls">
+    <button class="sort-btn active" id="btn-date" onclick="setSort('date')">날짜순</button>
+    <button class="sort-btn" id="btn-urgent" onclick="setSort('urgent')">마감 임박순</button>
+  </div>
+  <div id="cards-wrap"><div class="loading">데이터 불러오는 중...</div></div>
+</div>
+
+<!-- Detail Modal -->
+<div class="overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- Form Modal -->
+<div class="overlay" id="form-overlay" onclick="closeFormEv(event)">
+  <div class="modal">
+    <div class="modal-title" id="form-title">공모전 추가</div>
+    <input type="hidden" id="edit-id">
+    <div class="form-group"><label class="form-label">공모전 이름 <span>*</span></label><input class="form-input" id="f-name" placeholder="예: 2026 문학동네 신인상"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">마감일 <span>*</span></label><input class="form-input" type="date" id="f-deadline"></div>
+      <div class="form-group"><label class="form-label">진행 출판사/기관</label><input class="form-input" id="f-org" placeholder="예: 문학동네"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">공모 내용</label><input class="form-input" id="f-content" placeholder="예: 단편소설 2편"></div>
+      <div class="form-group"><label class="form-label">특이사항</label><input class="form-input" id="f-note" placeholder="예: 200자 원고지 80매"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">문학 종류</label>
+        <select class="form-select" id="f-genre">
+          <option value="">선택 안함</option>
+          <option value="순문학 위주">순문학 위주</option>
+          <option value="장르문학 위주">장르문학 위주</option>
+          <option value="순문학">순문학</option>
+          <option value="장르문학">장르문학</option>
+          <option value="시">시</option>
+          <option value="소설">소설</option>
+          <option value="수필">수필</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">상금</label><input class="form-input" id="f-prize" placeholder="예: 1,000만원"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">응모 자격</label><input class="form-input" id="f-target" placeholder="예: 미등단 신인"></div>
+      <div class="form-group"><label class="form-label">접수 방법</label><input class="form-input" id="f-method" placeholder="예: 우편접수"></div>
+    </div>
+    <div class="form-group"><label class="form-label">발표 일정</label><input class="form-input" id="f-announce" placeholder="예: 2026년 8월 홈페이지 발표"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">문의처</label><input class="form-input" id="f-contact" placeholder="이메일 또는 전화번호"></div>
+      <div class="form-group"><label class="form-label">홈페이지 URL</label><input class="form-input" id="f-url" placeholder="https://..."></div>
+    </div>
+    <div class="form-group"><label class="form-label">상세 설명</label><textarea class="form-textarea" id="f-detail" placeholder="공모전 특징, 응모 요령, 주의사항 등"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeFormModal()">취소</button>
+      <button class="btn-save" onclick="saveContest()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── GitHub Pages에서 data.json을 fetch해서 불러옴 ─────────────────
+// 로컬 테스트용 fallback 데이터 (GitHub 배포 후에는 data.json이 우선)
+const FALLBACK = [
+  {id:1,deadline:"2026-05-01",name:"제1회 악스트 신인문학상",content:"단편소설 2편 / 시 5~10편",note:"200자 원고지 80매 내외",org:"은행나무출판사",genre:"순문학",prize:"소설 1,000만원 / 시 500만원",target:"미등단 신인",method:"우편접수",announce:"『Axt』 2026년 7/8월호",contact:"ifeelbluem@ehbook.co.kr",url:"https://blog.naver.com/ehbook/224192923341",detail:"은행나무출판사 주최. 우편으로만 접수. AI 저작물 응모 불가. 응모작 겉봉에 응모부문 명기 필요."},
+  {id:2,deadline:"2026-05-10",name:"2026 문학동네 신인상 공모",content:"단편소설 2편",note:"200자 원고지 80매 내외",org:"문학동네",genre:"순문학 위주",prize:"미확인 (전년 기준 1,000만원 수준)",target:"미등단 신인",method:"우편접수",announce:"문학동네 홈페이지 발표",contact:"munhak.com",url:"https://munhak.com/contest/prize/4398",detail:"문학동네 출판사 주최. 우편으로만 접수. 겉봉에 '문학동네신인상 응모작' 명기."},
+  {id:3,deadline:"2026-05-29",name:"2026 창비신인문학상 공모전",content:"단편소설 2편 / 시 5~10편 / 문학평론 1편",note:"200자 원고지 80매 내외",org:"창작과비평",genre:"순문학 위주",prize:"소설 1,000만원 / 시·평론 500만원",target:"미등단 신인",method:"우편접수 (마감일 소인 유효)",announce:"2026년 8월 창비 홈페이지",contact:"www.changbi.com",url:"https://www.changbi.com/contest?type=2",detail:"소설·시·평론 3개 부문. 마감일 소인 유효. AI 제작 작품 응모 불가."},
+  {id:4,deadline:"2026-05-31",name:"네오픽션 YA! 장르문학상",content:"장편 영어덜트 장르소설 1편",note:"200자 원고지 500매 내외",org:"자음과모음(이지북)",genre:"장르문학 위주",prize:"대상 1편 – 선인세 1,000만원",target:"신인·기성 작가 제한 없음",method:"이메일 접수 (ezbook@jamobook.com)",announce:"2026년 8월 3일 이지북 블로그",contact:"ezbook@jamobook.com",url:"http://jamobook.com/ya-%EC%9E%A5%EB%A5%B4%EB%AC%B8%ED%95%99%EC%83%81/",detail:"이메일 접수만 가능(우편 불가). HWP 파일만 접수 가능. 별도 양식서 필수 첨부."},
+  {id:5,deadline:"2026-08-15",name:"제10회 엘릭시르 미스터리 대상 공모",content:"단편소설 3개까지 / 장편소설 / 비평",note:"200자 원고지 200매 내외 (단편)",org:"문학동네(엘릭시르)",genre:"장르문학 위주",prize:"장편 대상 1,000만원 (선인세)",target:"신인·기성 작가 제한 없음",method:"이메일 접수 (elixir@munhak.com)",announce:"엘릭시르 홈페이지 및 『미스테리아』지 게재",contact:"elixir@munhak.com",url:"https://mysteria.co.kr/contest",detail:"본격 추리·미스터리·스릴러·하드보일드 등. AI 프로그램 사용 작품 응모 불가. 이메일로만 접수."}
+];
+
+let DATA = [];
+let sortMode = 'date';
+let nextId = 1;
+
+// data.json fetch (GitHub Pages 환경)
+async function init() {
+  try {
+    const res = await fetch('data.json?t=' + Date.now());
+    if (!res.ok) throw new Error();
+    DATA = await res.json();
+  } catch {
+    DATA = JSON.parse(JSON.stringify(FALLBACK));
+  }
+  nextId = Math.max(...DATA.map(d => d.id), 0) + 1;
+  render();
+}
+
+function getDday(s){const now=new Date();now.setHours(0,0,0,0);const d=new Date(s+'T00:00:00');d.setHours(0,0,0,0);return Math.ceil((d-now)/86400000)}
+function getLevel(d){if(d<0)return'done';if(d<=14)return'urgent';if(d<=30)return'soon';return'normal'}
+function getPct(s){const d=getDday(s);return Math.min(100,Math.max(0,Math.round(((120-d)/120)*100)))}
+function fmtDate(s){const d=new Date(s+'T00:00:00');return`${d.getMonth()+1}월 ${d.getDate()}일`}
+
+function setSort(mode){
+  sortMode=mode;
+  document.getElementById('btn-date').classList.toggle('active',mode==='date');
+  document.getElementById('btn-urgent').classList.toggle('active',mode==='urgent');
+  render();
+}
+
+function render(){
+  let data=[...DATA];
+  if(sortMode==='date') data.sort((a,b)=>new Date(a.deadline)-new Date(b.deadline));
+  else data.sort((a,b)=>{const da=getDday(a.deadline),db=getDday(b.deadline);if(da<0&&db>=0)return 1;if(db<0&&da>=0)return -1;return da-db});
+  const active=data.filter(d=>getDday(d.deadline)>=0);
+  const done=data.filter(d=>getDday(d.deadline)<0);
+  const urgent=active.filter(d=>getDday(d.deadline)<=14);
+  document.getElementById('summary').innerHTML=`
+    <div class="sum-card"><div class="sum-label">전체</div><div class="sum-val">${data.length}</div></div>
+    <div class="sum-card"><div class="sum-label">진행 중</div><div class="sum-val">${active.length}</div></div>
+    <div class="sum-card"><div class="sum-label">D-14 이내</div><div class="sum-val urgent">${urgent.length}</div></div>`;
+  const mk=item=>{
+    const dday=getDday(item.deadline);const lv=getLevel(dday);const pct=getPct(item.deadline);
+    const isDone=dday<0;const dtxt=isDone?'마감':dday===0?'D-DAY':`D-${dday}`;
+    const badges=[item.genre?`<span class="badge genre">${item.genre}</span>`:'',item.org?`<span class="badge">${item.org}</span>`:''].filter(Boolean).join('');
+    return`<div class="card${isDone?' done':''}" onclick="openDetail(${item.id})">
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <button class="act-btn" onclick="openForm(${item.id})">수정</button>
+        <button class="act-btn del" onclick="deleteItem(${item.id})">삭제</button>
+      </div>
+      <div class="card-top"><div style="flex:1;padding-right:60px">
+        <div class="card-name">${item.name}</div>
+        <div class="card-meta">${item.content}${item.note?' · '+item.note:''}</div>
+        ${badges?`<div class="badges">${badges}</div>`:''}
+      </div><div class="dday-box">
+        <div class="dday-num ${lv}">${dtxt}</div>
+        <div class="dday-date">${fmtDate(item.deadline)}</div>
+      </div></div>
+      <div class="prog-track"><div class="prog-fill ${lv}" style="width:${pct}%"></div></div>
+      <div class="prog-info"><span>${isDone?'마감됨':pct+'% 경과'}</span><span>${isDone?'':dday+'일 남음'}</span></div>
+    </div>`;
+  };
+  let html='';
+  if(active.length) html+=active.map(mk).join('');
+  if(done.length) html+=`<div class="section-label">마감된 공모전</div>`+done.map(mk).join('');
+  document.getElementById('cards-wrap').innerHTML=html||'<p style="color:var(--text-muted);font-size:14px;padding:2rem 0">공모전이 없습니다.</p>';
+}
+
+// 상세 모달
+function openDetail(id){
+  const item=DATA.find(d=>d.id===id);if(!item)return;
+  const dday=getDday(item.deadline);const lv=getLevel(dday);const isDone=dday<0;
+  const dtxt=isDone?'마감됨':dday===0?'D-DAY':`D-${dday}`;
+  const rows=[['마감일',fmtDate(item.deadline)],['공모 내용',item.content],['특이사항',item.note],['진행 기관',item.org],['문학 종류',item.genre],['상금',item.prize],['응모 자격',item.target],['접수 방법',item.method],['결과 발표',item.announce],['문의',item.contact]].filter(r=>r[1]).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-dday ${lv}">${dtxt}</div>
+    <div class="detail-name">${item.name}</div>
+    ${rows?`<table class="detail-table">${rows}</table>`:''}
+    ${item.detail?`<div class="detail-desc">${item.detail}</div>`:''}
+    ${item.url?`<a class="detail-link" href="${item.url}" target="_blank">공식 홈페이지 바로가기 →</a>`:''}
+    <div style="margin-top:1.25rem;display:flex;gap:8px">
+      <button class="btn-save" style="font-size:13px;padding:7px 16px" onclick="openForm(${item.id});closeDetailModal()">수정</button>
+      <button class="btn-cancel" style="font-size:13px" onclick="closeDetailModal()">닫기</button>
+    </div>`;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+function closeDetailModal(){document.getElementById('detail-overlay').classList.remove('open')}
+function closeDetail(e){if(e.target===document.getElementById('detail-overlay'))closeDetailModal()}
+
+// 폼 모달
+function openForm(id){
+  const item=id?DATA.find(d=>d.id===id):null;
+  document.getElementById('form-title').textContent=item?'공모전 수정':'공모전 추가';
+  document.getElementById('edit-id').value=item?item.id:'';
+  ['name','deadline','org','content','note','genre','prize','target','method','announce','contact','url','detail'].forEach(k=>{document.getElementById('f-'+k).value=item?item[k]||'':''});
+  document.getElementById('form-overlay').classList.add('open');
+}
+function closeFormModal(){document.getElementById('form-overlay').classList.remove('open')}
+function closeFormEv(e){if(e.target===document.getElementById('form-overlay'))closeFormModal()}
+
+function saveContest(){
+  const name=document.getElementById('f-name').value.trim();
+  const deadline=document.getElementById('f-deadline').value;
+  if(!name||!deadline){alert('공모전 이름과 마감일은 필수입니다.');return}
+  const editId=document.getElementById('edit-id').value;
+  const obj={id:editId?parseInt(editId):nextId++,deadline,name};
+  ['org','content','note','genre','prize','target','method','announce','contact','url','detail'].forEach(k=>{obj[k]=document.getElementById('f-'+k).value.trim()});
+  if(editId){const idx=DATA.findIndex(d=>d.id===parseInt(editId));if(idx!==-1)DATA[idx]=obj}
+  else DATA.push(obj);
+  closeFormModal();
+  render();
+  // 수정 후 자동으로 JSON 내보내기 안내
+  showExportGuide();
+}
+
+function deleteItem(id){
+  const item=DATA.find(d=>d.id===id);if(!item)return;
+  if(!confirm(`"${item.name}"을(를) 삭제하시겠습니까?`))return;
+  DATA=DATA.filter(d=>d.id!==id);
+  render();
+  showExportGuide();
+}
+
+// data.json 내보내기
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='data.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showExportGuide();
+}
+
+function showExportGuide(){
+  const box=document.getElementById('export-box');
+  const repoUrl=window.location.href.replace('index.html','').replace(/\/$/, '');
+  document.getElementById('export-url').textContent=
+    'GitHub 저장소 > data.json 파일 선택 > 연필(편집) 아이콘 > 파일 업로드로 교체 > Commit changes';
+  box.classList.add('show');
+}
+
+init();
+</script>
+</body>
+</html>
